@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise AI Scaling Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --indigo:#4F46E5;--indigo-dk:#3730A3;--indigo-lt:#EEF2FF;--indigo-mid:#818CF8;
+  --green:#10B981;--green-lt:#ECFDF5;--yellow:#F59E0B;--yellow-lt:#FFFBEB;
+  --red:#EF4444;--red-lt:#FEF2F2;--purple:#8B5CF6;--pink:#EC4899;--blue:#3B82F6;
+  --g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;--g300:#D1D5DB;--g400:#9CA3AF;
+  --g500:#6B7280;--g600:#4B5563;--g700:#374151;--g800:#1F2937;--g900:#111827;
+  --sh:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -1px rgba(0,0,0,.04);
+  --sh-lg:0 10px 25px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+  --r:12px;--r-sm:8px;--sidebar:240px
+}
+body{font-family:'Inter',sans-serif;background:var(--g50);color:var(--g900);min-height:100vh;display:flex}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);min-height:100vh;background:white;border-right:1px solid var(--g200);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200}
+.sb-logo{padding:20px 20px 16px;border-bottom:1px solid var(--g100)}
+.sb-logo-mark{display:flex;align-items:center;gap:10px}
+.sb-icon{width:34px;height:34px;background:var(--indigo);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.sb-icon svg{fill:white;width:16px;height:16px}
+.sb-title{font-size:13px;font-weight:700;color:var(--g900);line-height:1.2}
+.sb-sub{font-size:11px;color:var(--g400);font-weight:500}
+.sb-nav{padding:12px 12px;flex:1}
+.sb-group-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g400);padding:8px 8px 4px}
+.nav-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);cursor:pointer;font-size:13px;font-weight:500;color:var(--g600);transition:all .15s;border:none;background:none;width:100%;text-align:left;margin-bottom:2px}
+.nav-link:hover{background:var(--g50);color:var(--g900)}
+.nav-link.active{background:var(--indigo-lt);color:var(--indigo);font-weight:600}
+.nav-link .nl-icon{font-size:15px;width:20px;text-align:center}
+.nav-link .nl-badge{margin-left:auto;font-size:10px;font-weight:700;background:var(--green);color:white;padding:2px 7px;border-radius:99px}
+.sb-footer{padding:16px 20px;border-top:1px solid var(--g100);font-size:11px;color:var(--g400)}
+
+/* ── MAIN ── */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh}
+.mobile-nav{display:none}
+
+/* ── SECTIONS ── */
+.section{display:none;min-height:100vh}
+.section.active{display:block}
+
+/* ── PAGE HEADER ── */
+.page-hero{padding:36px 40px 40px;background:linear-gradient(135deg,#4F46E5 0%,#6366F1 60%,#818CF8 100%);position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:280px;height:280px;background:rgba(255,255,255,.05);border-radius:50%}
+.page-hero::after{content:'';position:absolute;bottom:-60px;left:20px;width:200px;height:200px;background:rgba(255,255,255,.04);border-radius:50%}
+.hero-inner{max-width:760px;position:relative;z-index:1}
+.hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:10px}
+.page-hero h1{font-size:28px;font-weight:800;color:white;line-height:1.25;margin-bottom:8px}
+.page-hero p{font-size:15px;color:rgba(255,255,255,.8);max-width:560px}
+.hero-stats{display:flex;gap:16px;margin-top:20px;flex-wrap:wrap}
+.h-stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:10px 16px}
+.h-stat .n{font-size:20px;font-weight:800;color:white}
+.h-stat .l{font-size:11px;color:rgba(255,255,255,.7);font-weight:500}
+
+/* ── CONTENT AREA ── */
+.content{padding:32px 40px 80px;max-width:900px}
+
+/* ── CARDS ── */
+.card{background:white;border-radius:var(--r);border:1px solid var(--g200);box-shadow:var(--sh);padding:28px 32px;margin-bottom:20px}
+.card-sm{padding:20px 24px}
+.card h3{font-size:15px;font-weight:700;color:var(--g900);margin-bottom:16px}
+.card h4{font-size:13px;font-weight:600;color:var(--g700);margin-bottom:10px}
+
+/* ── DIAGNOSTIC ── */
+.diag-progress{margin-bottom:28px}
+.prog-meta{display:flex;justify-content:space-between;margin-bottom:8px}
+.prog-label{font-size:12px;font-weight:600;color:var(--g600)}
+.prog-count{font-size:12px;font-weight:700;color:var(--indigo)}
+.prog-track{height:6px;background:var(--g200);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--indigo),var(--indigo-mid));border-radius:99px;transition:width .4s ease}
+.seg-pills{display:flex;gap:6px;margin-bottom:24px;flex-wrap:wrap}
+.seg-pill{font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;border:1.5px solid var(--g200);background:white;color:var(--g400);display:flex;align-items:center;gap:5px}
+.seg-pill.active{background:var(--indigo-lt);border-color:var(--indigo);color:var(--indigo)}
+.seg-pill.done{background:var(--green-lt);border-color:var(--green);color:var(--green)}
+.q-card{background:white;border-radius:var(--r);border:1px solid var(--g200);box-shadow:var(--sh);padding:28px 32px;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.q-section-tag{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--indigo);margin-bottom:8px}
+.q-text{font-size:17px;font-weight:600;color:var(--g900);line-height:1.4;margin-bottom:5px}
+.q-sub{font-size:13px;color:var(--g500);margin-bottom:22px;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--g50);border:2px solid var(--g200);border-radius:var(--r-sm);padding:13px 15px;text-align:left;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;color:var(--g700);transition:all .16s;line-height:1.4;position:relative}
+.opt:hover{border-color:var(--indigo-mid);background:var(--indigo-lt);color:var(--indigo-dk);transform:translateY(-1px);box-shadow:var(--sh)}
+.opt.sel{border-color:var(--indigo);background:var(--indigo-lt);color:var(--indigo-dk);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.opt .sc{position:absolute;top:7px;right:9px;font-size:10px;font-weight:700;background:var(--indigo);color:white;padding:2px 6px;border-radius:99px;opacity:0;transition:opacity .2s}
+.opt.sel .sc{opacity:1}
+.nav-row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.btn{font-family:'Inter',sans-serif;font-size:13px;font-weight:600;padding:10px 22px;border-radius:var(--r-sm);border:none;cursor:pointer;transition:all .16s}
+.btn-ghost{background:white;border:1.5px solid var(--g200);color:var(--g600)}
+.btn-ghost:hover{background:var(--g100)}
+.btn-primary{background:var(--indigo);color:white;box-shadow:0 2px 8px rgba(79,70,229,.28)}
+.btn-primary:hover{background:var(--indigo-dk);transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,70,229,.38)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-sm{padding:7px 14px;font-size:12px}
+
+/* ── RESULTS ── */
+.score-banner{background:white;border-radius:var(--r);border:1px solid var(--g200);box-shadow:var(--sh-lg);padding:36px 32px;margin-bottom:20px;display:flex;gap:32px;align-items:center;position:relative;overflow:hidden}
+.score-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--indigo),var(--indigo-mid))}
+.score-ring{position:relative;flex-shrink:0;width:130px;height:130px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-num{font-size:32px;font-weight:800;color:var(--g900);line-height:1}
+.score-den{font-size:12px;color:var(--g400);font-weight:500}
+.score-info{flex:1}
+.score-verdict{font-size:22px;font-weight:800;margin-bottom:6px}
+.score-desc{font-size:14px;color:var(--g600);line-height:1.6;margin-bottom:12px}
+.benchmark-pill{display:inline-flex;align-items:center;gap:8px;background:var(--indigo-lt);border:1.5px solid #C7D2FE;border-radius:8px;padding:10px 14px;font-size:13px;color:var(--indigo-dk);font-weight:500;line-height:1.4}
+
+/* Dimension bars */
+.dim-row{margin-bottom:18px}
+.dim-row:last-child{margin-bottom:0}
+.dim-meta{display:flex;justify-content:space-between;margin-bottom:6px}
+.dim-name{font-size:13px;font-weight:600;color:var(--g700)}
+.dim-grade{font-size:12px;font-weight:700}
+.dim-track{height:8px;background:var(--g100);border-radius:99px;overflow:hidden}
+.dim-fill{height:100%;border-radius:99px;transition:width .9s ease}
+.dim-note{font-size:11px;color:var(--g400);margin-top:4px}
+
+/* Initiative cards */
+.init-card{border:1.5px solid var(--g200);border-radius:var(--r-sm);padding:18px 20px;margin-bottom:12px;transition:all .2s;cursor:default}
+.init-card:hover{border-color:var(--indigo-mid);box-shadow:var(--sh)}
+.init-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.init-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.init-title{font-size:14px;font-weight:700;color:var(--g900);line-height:1.3}
+.init-what{font-size:13px;color:var(--g600);line-height:1.5;margin-bottom:12px}
+.init-meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta-chip{font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;background:var(--g100);color:var(--g600)}
+.meta-chip.owner{background:#EDE9FE;color:#5B21B6}
+.meta-chip.time{background:#DBEAFE;color:#1D4ED8}
+.meta-chip.impact-critical{background:#FEE2E2;color:#991B1B}
+.meta-chip.impact-high{background:#FEF3C7;color:#92400E}
+.meta-chip.impact-medium{background:var(--green-lt);color:#065F46}
+.init-tools{font-size:11px;color:var(--g400);margin-top:8px}
+.init-kpi{font-size:11px;font-weight:600;color:var(--indigo);background:var(--indigo-lt);padding:5px 10px;border-radius:6px;margin-top:8px;display:inline-block}
+
+/* ── ARCHITECTURE ── */
+.arch-disclaimer{background:var(--yellow-lt);border:1.5px solid #FDE68A;border-radius:var(--r-sm);padding:12px 16px;font-size:13px;color:#92400E;margin-bottom:24px;display:flex;gap:10px;align-items:flex-start}
+.arch-stack{display:flex;flex-direction:column;gap:0}
+.arch-layer{border-radius:0;border-left:4px solid;border-top:1px solid var(--g200);border-right:1px solid var(--g200);border-bottom:none;overflow:hidden;transition:all .2s;cursor:pointer;background:white}
+.arch-layer:first-child{border-radius:var(--r) var(--r) 0 0}
+.arch-layer:last-child{border-bottom:1px solid var(--g200);border-radius:0 0 var(--r) var(--r)}
+.arch-layer-head{display:flex;align-items:center;gap:14px;padding:16px 20px;user-select:none}
+.arch-layer-head:hover .al-name{color:var(--indigo)}
+.al-icon{font-size:20px;width:28px;text-align:center}
+.al-info{flex:1}
+.al-name{font-size:14px;font-weight:700;color:var(--g900);transition:color .15s}
+.al-tag{font-size:11px;color:var(--g400);font-weight:500}
+.al-arrow{font-size:12px;color:var(--g400);transition:transform .25s;margin-left:auto}
+.al-arrow.open{transform:rotate(180deg)}
+.al-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px}
+.arch-layer-body{display:none;padding:0 20px 20px;animation:fadeUp .2s ease}
+.arch-layer-body.open{display:block}
+.al-what{font-size:13px;color:var(--g600);line-height:1.6;margin-bottom:16px;padding-top:4px}
+.al-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+.al-col h5{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--g400);margin-bottom:8px}
+.al-list{list-style:none}
+.al-list li{font-size:12px;color:var(--g700);padding:3px 0;display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+.al-list li::before{content:'›';color:var(--indigo);font-weight:700;flex-shrink:0;margin-top:1px}
+.al-red li::before{content:'⚠';color:var(--red);font-size:10px}
+.al-maturity{margin-top:12px}
+.al-maturity h5{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--g400);margin-bottom:8px}
+.maturity-track{display:flex;gap:2px}
+.m-step{flex:1;padding:6px 8px;border-radius:4px;font-size:10px;font-weight:600;text-align:center;background:var(--g100);color:var(--g400);line-height:1.3;cursor:default;transition:all .2s}
+.m-step.current{color:white}
+.al-tools{margin-top:12px;font-size:11px;color:var(--g400)}
+.al-tools strong{color:var(--g700);font-weight:600}
+
+/* ── CALCULATOR ── */
+.calc-disclaimer{background:var(--indigo-lt);border:1.5px solid #C7D2FE;border-radius:var(--r-sm);padding:12px 16px;font-size:12px;color:var(--indigo-dk);margin-bottom:24px;display:flex;gap:10px;align-items:center;font-weight:500}
+.calc-tabs{display:flex;gap:2px;background:var(--g100);border-radius:var(--r-sm);padding:4px;margin-bottom:24px}
+.calc-tab{flex:1;text-align:center;padding:8px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--g500);transition:all .16s;border:none;background:none;font-family:'Inter',sans-serif}
+.calc-tab.active{background:white;color:var(--indigo);box-shadow:var(--sh)}
+.calc-panel{display:none}
+.calc-panel.active{display:block;animation:fadeUp .25s ease}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.field-group{display:flex;flex-direction:column;gap:5px}
+.field-group label{font-size:12px;font-weight:600;color:var(--g700)}
+.field-group .hint{font-size:11px;color:var(--g400)}
+.field-group input[type=number],.field-group select{width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--r-sm);font-size:14px;font-family:'Inter',sans-serif;color:var(--g900);background:white;transition:border-color .16s;outline:none}
+.field-group input:focus,.field-group select:focus{border-color:var(--indigo)}
+.field-group input[type=range]{width:100%;accent-color:var(--indigo);cursor:pointer}
+.range-val{font-size:13px;font-weight:700;color:var(--indigo);text-align:right}
+.calc-result{background:linear-gradient(135deg,#4F46E5,#6366F1);border-radius:var(--r);padding:24px 28px;margin-bottom:20px}
+.calc-result h4{font-size:13px;font-weight:700;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.result-box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:14px 16px;text-align:center}
+.result-box .rv{font-size:20px;font-weight:800;color:white}
+.result-box .rl{font-size:11px;color:rgba(255,255,255,.7);font-weight:500;margin-top:3px}
+.tco-breakdown{margin-top:16px}
+.tco-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--g100);font-size:13px}
+.tco-row:last-child{border-bottom:none;font-weight:700;font-size:14px;color:var(--indigo);padding-top:12px}
+.tco-row .label{color:var(--g600)}
+.tco-row .value{font-weight:600;color:var(--g900)}
+.breakeven-banner{background:var(--green-lt);border:1.5px solid #A7F3D0;border-radius:var(--r-sm);padding:14px 18px;display:flex;gap:12px;align-items:center;font-size:13px;color:#065F46;font-weight:500;margin-top:16px}
+
+/* ── SECURITY ── */
+.sec-disclaimer{background:#FEF2F2;border:1.5px solid #FECACA;border-radius:var(--r-sm);padding:12px 16px;font-size:13px;color:#991B1B;margin-bottom:24px;display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.sec-tabs{display:flex;gap:10px;margin-bottom:24px}
+.sec-tab{flex:1;padding:14px;border-radius:var(--r-sm);border:2px solid var(--g200);background:white;cursor:pointer;text-align:center;font-family:'Inter',sans-serif;transition:all .2s}
+.sec-tab.active{border-color:var(--indigo);background:var(--indigo-lt)}
+.sec-tab .st-icon{font-size:22px;display:block;margin-bottom:5px}
+.sec-tab .st-name{font-size:12px;font-weight:700;color:var(--g700)}
+.sec-tab .st-sub{font-size:11px;color:var(--g400)}
+.sec-tab.active .st-name{color:var(--indigo)}
+.sec-panel{display:none}
+.sec-panel.active{display:block;animation:fadeUp .25s ease}
+.vec-card{border:1.5px solid var(--g200);border-radius:var(--r-sm);padding:18px 20px;margin-bottom:12px;background:white;transition:all .2s}
+.vec-card.answered-yes{border-color:var(--green);background:var(--green-lt)}
+.vec-card.answered-partial{border-color:var(--yellow);background:var(--yellow-lt)}
+.vec-card.answered-no{border-color:var(--red);background:var(--red-lt)}
+.vec-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.vec-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.vec-name-row{flex:1}
+.vec-name{font-size:14px;font-weight:700;color:var(--g900)}
+.sev-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;margin-left:8px}
+.sev-critical{background:#FEE2E2;color:#991B1B}
+.sev-high{background:#FEF3C7;color:#92400E}
+.vec-desc{font-size:13px;color:var(--g600);line-height:1.5;margin-bottom:10px}
+.vec-details{font-size:12px;color:var(--g500);line-height:1.5;margin-bottom:12px}
+.vec-details strong{color:var(--g700);font-weight:600}
+.vec-toggle{display:flex;gap:6px}
+.toggle-btn{flex:1;padding:7px;border-radius:6px;border:1.5px solid var(--g200);cursor:pointer;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;background:white;color:var(--g600);transition:all .16s;text-align:center}
+.toggle-btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.toggle-btn.sel-yes{background:var(--green-lt);border-color:var(--green);color:#065F46}
+.toggle-btn.sel-partial{background:var(--yellow-lt);border-color:var(--yellow);color:#92400E}
+.toggle-btn.sel-no{background:var(--red-lt);border-color:var(--red);color:#991B1B}
+.sec-score-card{background:white;border-radius:var(--r);border:1px solid var(--g200);box-shadow:var(--sh);padding:24px 28px;margin-top:24px;display:none}
+.sec-score-card.visible{display:block;animation:fadeUp .3s ease}
+.sec-score-inner{display:flex;gap:24px;align-items:center}
+.sec-score-gauge{text-align:center;flex-shrink:0}
+.sec-score-num{font-size:42px;font-weight:800;line-height:1}
+.sec-score-lbl{font-size:12px;color:var(--g400);font-weight:500}
+.attack-surface-bars{flex:1}
+.asb-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.asb-label{width:90px;color:var(--g600);font-weight:500;flex-shrink:0}
+.asb-track{flex:1;height:6px;background:var(--g100);border-radius:99px;overflow:hidden}
+.asb-fill{height:100%;border-radius:99px}
+.asb-val{width:28px;text-align:right;font-weight:700;font-size:11px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  body{flex-direction:column}
+  .sidebar{position:static;width:100%;min-height:auto;border-right:none;border-bottom:1px solid var(--g200);flex-direction:row}
+  .sb-logo{display:none}
+  .sb-nav{display:flex;flex-direction:row;padding:8px 12px;overflow-x:auto;gap:4px}
+  .sb-group-label{display:none}
+  .nav-link{flex-direction:column;gap:3px;padding:8px 10px;font-size:10px;min-width:70px;text-align:center;flex-shrink:0}
+  .nav-link .nl-icon{width:auto}
+  .nav-link .nl-badge{display:none}
+  .sb-footer{display:none}
+  .main{margin-left:0;width:100%}
+  .page-hero{padding:24px 20px 28px}
+  .page-hero h1{font-size:22px}
+  .content{padding:20px 16px 60px}
+  .opts{grid-template-columns:1fr}
+  .score-banner{flex-direction:column;text-align:center}
+  .calc-grid{grid-template-columns:1fr}
+  .result-grid{grid-template-columns:1fr 1fr}
+  .al-cols{grid-template-columns:1fr}
+  .card{padding:20px 18px}
+  .q-card{padding:20px 18px}
+}
+@media(max-width:480px){
+  .page-hero h1{font-size:19px}
+  .result-grid{grid-template-columns:1fr}
+  .sec-tabs{flex-direction:column}
+  .hero-stats{gap:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">
+      <div class="sb-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+      <div><div class="sb-title">AI Scaling</div><div class="sb-sub">Command Center</div></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-group-label">Assessment</div>
+    <button class="nav-link active" onclick="showSection('diagnostic')"><span class="nl-icon">🎯</span> Diagnostic</button>
+    <div class="sb-group-label">References</div>
+    <button class="nav-link" onclick="showSection('architecture')"><span class="nl-icon">🏗️</span> Architecture</button>
+    <button class="nav-link" onclick="showSection('calculator')"><span class="nl-icon">💰</span> Cost & ROI</button>
+    <button class="nav-link" onclick="showSection('security')"><span class="nl-icon">🛡️</span> Security</button>
+  </div>
+  <div class="sb-footer">Reference tool only · Not financial or legal advice</div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ═══════════════════════════════════ DIAGNOSTIC ═══ -->
+  <div id="s-diagnostic" class="section active">
+    <div class="page-hero">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">AI Pilot → Production</div>
+        <h1>AI Scaling Readiness Diagnostic</h1>
+        <p>20 questions across 5 dimensions. Find your gaps, get a prioritized initiative roadmap, and see where you stand vs. peers.</p>
+        <div class="hero-stats">
+          <div class="h-stat"><div class="n">78%</div><div class="l">have AI pilots</div></div>
+          <div class="h-stat"><div class="n">&lt;15%</div><div class="l">reach production</div></div>
+          <div class="h-stat"><div class="n">89%</div><div class="l">scaling failures traceable to 5 gaps</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div id="diag-form">
+        <div class="diag-progress">
+          <div class="prog-meta"><span class="prog-label" id="prog-label">Section 1 of 5</span><span class="prog-count" id="prog-count">0 / 20</span></div>
+          <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        </div>
+        <div class="seg-pills" id="seg-pills"></div>
+        <div id="q-container"></div>
+        <div class="nav-row">
+          <button class="btn btn-ghost" id="btn-back" onclick="dBack()" style="display:none">← Back</button>
+          <button class="btn btn-primary" id="btn-next" onclick="dNext()" disabled>Next →</button>
+        </div>
+      </div>
+      <div id="diag-results" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ ARCHITECTURE ═══ -->
+  <div id="s-architecture" class="section">
+    <div class="page-hero">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Reference Architecture</div>
+        <h1>AI Production Stack — Layer by Layer</h1>
+        <p>Click any layer to explore components, red flags, maturity stages, and recommended tooling. This is a reference framework — adapt it to your context.</p>
+      </div>
+    </div>
+    <div class="content">
+      <div class="arch-disclaimer">⚠️ <span><strong>Reference framework only.</strong> Architecture decisions depend on your organization's size, regulatory environment, existing stack, and risk tolerance. Use this as a starting point for conversation with your engineering and security teams.</span></div>
+      <div class="arch-stack" id="arch-stack"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ CALCULATOR ═══ -->
+  <div id="s-calculator" class="section">
+    <div class="page-hero">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Reference Calculators</div>
+        <h1>Token Cost · ROI · TCO</h1>
+        <p>Estimate what your AI initiative costs, what it returns, and whether the math works. Adjust inputs to model different scenarios.</p>
+      </div>
+    </div>
+    <div class="content">
+      <div class="calc-disclaimer">📌 <span>These are <strong>reference estimates only</strong> — not financial advice. Actual costs vary significantly by vendor, volume, architecture, and negotiated contracts. Use these figures to frame conversations, not to set budgets.</span></div>
+      <div class="calc-tabs">
+        <button class="calc-tab active" onclick="showCalc('token')">🪙 Token Cost</button>
+        <button class="calc-tab" onclick="showCalc('roi')">📈 ROI</button>
+        <button class="calc-tab" onclick="showCalc('tco')">🧮 TCO</button>
+      </div>
+      <div id="calc-panels"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════ SECURITY ═══ -->
+  <div id="s-security" class="section">
+    <div class="page-hero" style="background:linear-gradient(135deg,#991B1B 0%,#DC2626 60%,#EF4444 100%)">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Security Stress Test</div>
+        <h1>AI Attack Surface Assessment</h1>
+        <p>Powerful models can break systems — from both directions. Assess your defenses against attacks on your AI, and your readiness for AI being weaponized against you.</p>
+      </div>
+    </div>
+    <div class="content">
+      <div class="sec-disclaimer">⚠️ <span><strong>Important context:</strong> State-of-the-art models (GPT-4+, Claude 3+, Gemini Ultra) have demonstrated capability to autonomously discover vulnerabilities, write functional exploit code, and conduct sophisticated social engineering. This isn't theoretical — it's happening now. The assessment below helps you gauge readiness.</span></div>
+      <div class="sec-tabs" id="sec-tabs">
+        <button class="sec-tab active" onclick="showSecPanel('defensive')"><span class="st-icon">🏰</span><span class="st-name">Attacks ON Your AI</span><span class="st-sub">8 defensive vectors</span></button>
+        <button class="sec-tab" onclick="showSecPanel('offensive')"><span class="st-icon">⚔️</span><span class="st-name">AI Used Against You</span><span class="st-sub">6 offensive vectors</span></button>
+      </div>
+      <div id="sec-panels"></div>
+      <div class="sec-score-card" id="sec-score-card"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ╔══════════════════════════════════════════════════════════╗
+// ║                        DATA                             ║
+// ╚══════════════════════════════════════════════════════════╝
+
+const SECTIONS = [
+  {id:'integration',name:'Integration',icon:'🔗',full:'Integration Readiness',
+   questions:[
+    {t:'How connected are your AI tools to core enterprise systems?',s:'Think CRM, ERP, data warehouse, operational platforms.',
+     opts:[{l:'AI runs in total isolation from all systems',sc:1},{l:'Manual data exports/imports between systems',sc:2},{l:'Partial API connections, some manual steps remain',sc:3},{l:'Fully integrated via automated pipelines',sc:4}]},
+    {t:'When AI produces an output, how does it reach the team that needs to act on it?',s:'e.g., a model flags a risk — how does that reach the right person?',
+     opts:[{l:'It doesn\'t — someone copies it manually if they remember',sc:1},{l:'Email or Slack sent manually',sc:2},{l:'Semi-automated with human routing still required',sc:3},{l:'Fully automated triggers and routing',sc:4}]},
+    {t:'How mature is your legacy system compatibility for AI deployment?',s:'Legacy systems are the #1 cited mechanical blocker for AI scaling.',
+     opts:[{l:'Many legacy systems with no APIs or integration paths',sc:1},{l:'Some APIs exist but data formats are inconsistent',sc:2},{l:'Most systems have usable APIs with known workarounds',sc:3},{l:'Modern, API-first architecture throughout',sc:4}]},
+    {t:'How long would it take to deploy a new AI model to production?',s:'Excluding model development — just integration and deployment.',
+     opts:[{l:'Months — no clear deployment path exists',sc:1},{l:'4–8 weeks with significant manual effort',sc:2},{l:'1–3 weeks with a light deployment process',sc:3},{l:'Days — CI/CD pipelines exist for AI',sc:4}]}
+   ]},
+  {id:'data',name:'Data Quality',icon:'🗄️',full:'Data Quality & Governance',
+   questions:[
+    {t:'How would you describe the quality of data feeding your AI systems?',s:'73% of organizations cite data quality as their #1 AI challenge.',
+     opts:[{l:'Poor — inconsistent, incomplete, unreliable',sc:1},{l:'Mixed — some clean datasets, many known gaps',sc:2},{l:'Mostly good with active remediation in progress',sc:3},{l:'High quality with validation and lineage tracking',sc:4}]},
+    {t:'Do you have a data governance framework for AI inputs?',s:'Rules for what data can be used, how it\'s versioned, who owns it.',
+     opts:[{l:'No — data is used ad-hoc with no governance',sc:1},{l:'Informal agreements, not enforced',sc:2},{l:'Documented policies with partial enforcement',sc:3},{l:'Fully governed: ownership, lineage, audit trails',sc:4}]},
+    {t:'How consistent is your training/inference data across teams and regions?',s:'Inconsistency causes model drift and unreliable outputs at scale.',
+     opts:[{l:'Each team uses different data definitions and sources',sc:1},{l:'Some standardization within teams, none across',sc:2},{l:'Cross-team standards exist but compliance varies',sc:3},{l:'Single source of truth with consistent definitions everywhere',sc:4}]},
+    {t:'How quickly can you detect and fix data quality issues affecting AI outputs?',s:'Speed of remediation determines how badly data drift hurts you in production.',
+     opts:[{l:'We find out when something breaks downstream',sc:1},{l:'Weekly manual checks catch most issues eventually',sc:2},{l:'Automated alerts, but resolution is slow',sc:3},{l:'Real-time monitoring with automated remediation paths',sc:4}]}
+   ]},
+  {id:'monitoring',name:'Monitoring',icon:'📡',full:'Production Monitoring',
+   questions:[
+    {t:'How do you monitor AI model performance once deployed?',s:'Models degrade silently. Without monitoring, you won\'t know until damage is done.',
+     opts:[{l:'No monitoring — models run blind',sc:1},{l:'Occasional manual spot-checks by data scientists',sc:2},{l:'Basic dashboards tracking volume and error rates',sc:3},{l:'Full MLOps stack: drift detection, alerts, retraining triggers',sc:4}]},
+    {t:'What happens when an AI model gives a wrong or harmful output in production?',s:'Your incident response capability determines how fast you recover.',
+     opts:[{l:'No defined process — it would be chaotic',sc:1},{l:'Manual investigation, timeline unclear',sc:2},{l:'Defined process, but never stress-tested',sc:3},{l:'Tested playbook with rollback and comms protocols',sc:4}]},
+    {t:'How mature is your model versioning and rollback capability?',s:'Can you instantly revert a bad model update without downtime?',
+     opts:[{l:'No versioning — models are overwritten in place',sc:1},{l:'Models versioned but rollback is a manual effort',sc:2},{l:'Versioned with defined rollback steps, takes hours',sc:3},{l:'One-click rollback with full version history and audit log',sc:4}]},
+    {t:'How do end-users report quality issues with AI outputs?',s:'Feedback loops catch what automated monitoring misses.',
+     opts:[{l:'No feedback channel exists',sc:1},{l:'Email or informal Slack, no structured tracking',sc:2},{l:'A feedback form exists but is rarely reviewed',sc:3},{l:'Structured in-product feedback with triage SLAs',sc:4}]}
+   ]},
+  {id:'ownership',name:'Ownership',icon:'🏛️',full:'Governance & Ownership',
+   questions:[
+    {t:'Who owns AI performance and accountability in your organization?',s:'Unclear ownership is found in 89% of AI scaling failures.',
+     opts:[{l:'Nobody — it\'s everyone\'s and no one\'s problem',sc:1},{l:'IT owns it technically, but business accountability is unclear',sc:2},{l:'A business unit owns it, cross-functional ownership is weak',sc:3},{l:'Dedicated AI Ops function with clear accountability',sc:4}]},
+    {t:'How are decisions made about which AI models to retire or retrain?',s:'Without a defined process, models run in production long after drifting.',
+     opts:[{l:'No process — models run until they fail',sc:1},{l:'Ad-hoc decisions by whoever raises the issue',sc:2},{l:'Review process exists but cadence is inconsistent',sc:3},{l:'Formal review cadence with defined performance thresholds',sc:4}]},
+    {t:'How are AI ethics, bias risk, and regulatory requirements handled?',s:'Especially relevant for customer-facing and high-stakes AI decisions.',
+     opts:[{l:'Not addressed — focused on getting it to work first',sc:1},{l:'Discussed informally, no formal controls',sc:2},{l:'Documented policies with some controls implemented',sc:3},{l:'Embedded in deployment with testing and audit trails',sc:4}]},
+    {t:'How aligned is your leadership team on AI investment and prioritization?',s:'Executive misalignment is the silent killer of AI scaling programs.',
+     opts:[{l:'Fragmented — leaders have conflicting priorities',sc:1},{l:'Emerging consensus but no shared roadmap',sc:2},{l:'Aligned on strategy, execution ownership unclear',sc:3},{l:'C-suite alignment with shared KPIs and AI roadmap',sc:4}]}
+   ]},
+  {id:'roi',name:'ROI Metrics',icon:'📈',full:'ROI & Value Measurement',
+   questions:[
+    {t:'How do you measure the business impact of your AI initiatives?',s:'Only 29% of executives say they can confidently measure AI ROI.',
+     opts:[{l:'We don\'t — impact is assumed based on effort',sc:1},{l:'Anecdotal evidence and user satisfaction surveys',sc:2},{l:'Some metrics tracked but not tied to P&L',sc:3},{l:'Direct P&L attribution: revenue, cost, conversion tracked per model',sc:4}]},
+    {t:'Did you establish baselines before deploying your AI tools?',s:'Without a baseline, you can\'t prove value or know when to optimize.',
+     opts:[{l:'No — pre-deployment metrics were not captured',sc:1},{l:'Partial baselines for some metrics in some teams',sc:2},{l:'Baselines documented for key metrics, gaps remain',sc:3},{l:'Full pre/post measurement framework before every deployment',sc:4}]},
+    {t:'How often do you review AI initiative performance against business goals?',s:'Review cadence determines whether value is captured or silently lost.',
+     opts:[{l:'Never — performance isn\'t formally reviewed',sc:1},{l:'Annually, during budget cycle',sc:2},{l:'Quarterly with business and technical stakeholders',sc:3},{l:'Monthly with real-time dashboards and escalation triggers',sc:4}]},
+    {t:'How would you describe the decision to scale your current AI pilots?',s:'Is it evidence-based or driven by momentum and enthusiasm?',
+     opts:[{l:'Momentum-driven — scaling because it "feels like progress"',sc:1},{l:'Executive enthusiasm — positive user feedback is the signal',sc:2},{l:'Some data, but decision thresholds aren\'t defined',sc:3},{l:'Evidence-based with clear ROI gates at each scale milestone',sc:4}]}
+   ]}
+];
+
+const INITIATIVES = {
+  integration:[
+    {icon:'🔗',title:'AI Integration Middleware Layer',what:'Deploy a dedicated integration service that brokers data between AI outputs and business systems via standardized APIs — eliminating manual handoffs entirely.',owner:'Platform Engineering',time:'8–12 weeks',impact:'Critical',tools:'MuleSoft · Apache Kafka · Azure API Management · AWS EventBridge',kpi:'AI output to business action: target < 5 minutes'},
+    {icon:'⚡',title:'Event-Driven AI Output Routing',what:'Implement webhook/event triggers so AI decisions automatically route to the right workflow (ticketing, CRM, alerts) without human relay.',owner:'DevOps / Integration',time:'3–5 weeks',impact:'High',tools:'Temporal · n8n · Make · Zapier Enterprise',kpi:'Manual routing steps eliminated: target 80%+'},
+    {icon:'🚀',title:'CI/CD Pipeline for AI Model Deployment',what:'Extend existing DevOps pipelines to cover model packaging, testing, staging, and production deployment. Cuts deploy time from weeks to days.',owner:'ML Engineering',time:'4–8 weeks',impact:'High',tools:'MLflow · Kubeflow · GitHub Actions · Vertex AI Pipelines',kpi:'Time to deploy new model: target < 3 days'}
+  ],
+  data:[
+    {icon:'📋',title:'Data Contract Framework',what:'Define data contracts for every AI input source: schema, SLA, owner, quality thresholds, and version. Automate validation at ingestion — before bad data reaches models.',owner:'Data Engineering',time:'4–8 weeks',impact:'Critical',tools:'Great Expectations · dbt · Monte Carlo · Atlan',kpi:'Data quality pass rate on AI inputs: target > 95%'},
+    {icon:'🗺️',title:'AI Data Lineage & Catalog',what:'Implement end-to-end lineage tracking so you know exactly what data trained or influenced every model output. Required for compliance and debugging at scale.',owner:'Data Governance',time:'6–10 weeks',impact:'High',tools:'DataHub · Apache Atlas · Alation · Collibra',kpi:'Lineage coverage: target 100% of production model inputs'},
+    {icon:'📊',title:'Real-Time Data Quality Monitoring',what:'Deploy automated monitors that flag data drift, schema violations, and null rate spikes before they degrade model outputs in production.',owner:'Data Eng / ML Ops',time:'3–5 weeks',impact:'High',tools:'Monte Carlo · Soda · Bigeye · dbt tests',kpi:'Mean time to detect data quality issue: target < 4 hours'}
+  ],
+  monitoring:[
+    {icon:'👁️',title:'MLOps Observability Stack',what:'Deploy model performance monitoring covering prediction drift, latency, error rates, cost per inference, and user feedback — with automated alerting and retraining triggers.',owner:'ML Engineering / ML Ops',time:'6–10 weeks',impact:'Critical',tools:'Evidently AI · Arize · WhyLabs · Weights & Biases · Datadog',kpi:'Model drift detected before user impact: target 90%+ of incidents'},
+    {icon:'📟',title:'AI Incident Response Runbook',what:'Document and test a response playbook for AI failures: who to page, rollback steps, comms templates, and SLA by severity. Run a tabletop exercise before first use.',owner:'ML Ops / Eng Leadership',time:'2–3 weeks',impact:'High',tools:'PagerDuty · Incident.io · OpsGenie · Confluence',kpi:'Mean time to resolve AI P1 incident: target < 2 hours'},
+    {icon:'💬',title:'Structured User Feedback Loop',what:'Build in-product feedback for AI outputs (quality ratings, correction flows) with automatic routing to ML teams. User feedback catches what automated monitoring misses.',owner:'Product + ML Engineering',time:'3–5 weeks',impact:'Medium',tools:'Custom UI · Segment · Amplitude · Linear for triage',kpi:'Feedback-to-fix cycle: target < 2 weeks for critical issues'}
+  ],
+  ownership:[
+    {icon:'🏛️',title:'AI Operations Function',what:'Create a dedicated AI Ops team (distinct from IT and business units) responsible for evaluation, monitoring, governance, and incident response. Single highest-leverage structural change.',owner:'CTO / Chief AI Officer',time:'6–12 weeks',impact:'Critical',tools:'MLflow · Evidently · Internal roadmaps · Governance platforms',kpi:'Production models under managed AI Ops oversight: target 100%'},
+    {icon:'⚖️',title:'AI Governance Council',what:'Establish a cross-functional committee (Legal, Compliance, Engineering, Business, Risk) that reviews deployments, sets policy, and owns audit readiness before each go-live.',owner:'General Counsel / CRO',time:'3–6 weeks',impact:'High',tools:'GRC platforms · Policy tooling · Credo AI · OneTrust',kpi:'Production AI systems reviewed pre-launch: target 100%'},
+    {icon:'📅',title:'Quarterly AI Model Review Cadence',what:'Institute formal reviews of production model performance vs. business KPIs, with defined thresholds that trigger retraining, rollback, or retirement.',owner:'AI Ops + Business Unit Leads',time:'2–4 weeks',impact:'Medium',tools:'BI dashboards · ML monitoring tools · Executive reporting templates',kpi:'Stale models in production past SLA without review: target zero'}
+  ],
+  roi:[
+    {icon:'📏',title:'Pre-Deployment Baseline Framework',what:'Before the next pilot, capture baseline metrics across productivity, quality, cost, and speed. Without baselines, you cannot prove value — or know when to optimize.',owner:'AI Ops / Program Management',time:'1–2 weeks',impact:'Critical',tools:'Excel/Sheets · Looker · Tableau · Power BI',kpi:'New deployments with documented pre-metrics: target 100%'},
+    {icon:'📊',title:'AI ROI Attribution Dashboard',what:'Build a live dashboard tying model performance to P&L impact: revenue influenced, labor hours saved, error rates reduced — mapped to dollar values per model.',owner:'Finance + AI Ops + BI',time:'4–8 weeks',impact:'High',tools:'Looker · Tableau · dbt + Snowflake · Power BI',kpi:'Production models with P&L attribution: target 80%+ in Year 1'},
+    {icon:'🔬',title:'Evidence-Based Scaling Gate Process',what:'Define measurable ROI criteria and pass/fail thresholds before any pilot is approved for scale. Prevents momentum-based scaling of initiatives with no proven value.',owner:'AI Ops / C-Suite',time:'2–3 weeks',impact:'High',tools:'Internal scoring templates · BI dashboards · Executive review cadence',kpi:'Pilots scaled with documented ROI evidence: target 100%'}
+  ]
+};
+
+const ARCH_LAYERS = [
+  {id:'security',color:'#EF4444',icon:'🔒',name:'Security Layer',tag:'Outermost defense — protects everything below',
+   what:'Protects AI infrastructure, models, and outputs from adversarial attacks. Covers authentication, prompt injection defense, WAF, behavioral monitoring, and adversarial testing. Because AI systems expand the attack surface, standard IT security is not sufficient.',
+   comps:['Prompt injection detection & prevention','WAF for AI endpoints','Auth/AuthZ per model & per user','Secrets management (API keys, model credentials)','Network isolation for inference endpoints','Model access logging & behavioral analytics','Red team / adversarial testing cadence','Supply chain verification (model provenance)'],
+   red:['Inference endpoints are publicly accessible without auth','System prompts exposed in error messages or logs','No red team testing done on production AI','Third-party models used without provenance verification','AI service API keys stored in application code'],
+   maturity:['No AI-specific security controls','Standard IT security applied to AI','AI-aware WAF + prompt injection defense','Layered adversarial defense with continuous red teaming'],
+   tools:'Prompt Security · Lakera Guard · AWS WAF · Cloudflare AI Gateway · Rebuff · Semgrep'},
+  {id:'compliance',color:'#3B82F6',icon:'⚖️',name:'Compliance Layer',tag:'Regulatory requirements don\'t pause for AI innovation',
+   what:'Ensures AI systems meet legal, regulatory, and organizational requirements. Covers data privacy, bias, explainability, audit readiness, and third-party AI vendor risk. The EU AI Act, NIST AI RMF, GDPR, and sector-specific regulations (HIPAA, SOC 2, PCI-DSS) all apply to AI systems.',
+   comps:['EU AI Act & NIST AI RMF applicability mapping','Bias testing & fairness audits','Model cards & system cards','Explainability documentation','Data residency enforcement','Retention & deletion workflows','Third-party AI vendor risk assessments','Audit trail for all AI-influenced decisions'],
+   red:['AI-influenced decisions (credit, hiring, pricing) have no audit trail','No bias testing before customer-facing model deployment','Third-party AI used without vendor risk assessment','EU AI Act applicability not yet assessed','No process for AI-related data subject access requests'],
+   maturity:['No compliance consideration','Ad-hoc legal review on request','Documented policies with pre-launch review','Compliance-by-design with automated audit trails and regulatory monitoring'],
+   tools:'Credo AI · Fairly AI · IBM OpenPages · OneTrust · BigID · Securiti.ai'},
+  {id:'guardrails',color:'#10B981',icon:'🛡️',name:'Guardrails Layer',tag:'Control what the AI can say and do',
+   what:'Enforces behavioral constraints on AI inputs and outputs: safety filters, content policies, PII redaction, hallucination detection, confidence scoring, and human escalation for high-stakes decisions. Guardrails are not optional in production — they are what separates a pilot from a responsible deployment.',
+   comps:['Input validation & sanitization','Output content filtering','PII detection & redaction (real-time)','Toxicity & harmful content detection','Hallucination detection & confidence scoring','Rate limiting per user / team / API key','Topic restriction (out-of-scope blocking)','Human-in-the-loop triggers for high-stakes decisions'],
+   red:['Model can output PII or sensitive data without restriction','No mechanism to block off-topic or harmful responses','Model answers everything with equal confidence (no thresholds)','No human review gate for high-stakes AI decisions (loans, medical, HR)'],
+   maturity:['No guardrails','Keyword blocklists','ML-based content classifiers','Layered guardrails: confidence scoring + human escalation + real-time policy enforcement'],
+   tools:'NVIDIA NeMo Guardrails · LlamaGuard · Azure Content Safety · Lakera Guard · Rebuff · Anthropic Constitutional AI'},
+  {id:'observability',color:'#F59E0B',icon:'👁️',name:'Observability Layer',tag:'You can\'t fix what you can\'t see',
+   what:'Tracks model health, drift, latency, cost, and user experience in real time. Observability is cross-cutting — it instruments every layer below and provides the signal that triggers retraining, rollback, or governance review. Without it, model degradation is invisible.',
+   comps:['Model performance dashboards (real-time)','Prediction drift & data drift detection','Latency & throughput metrics','Token cost tracking per model / user / use case','User feedback aggregation','Automated alerting with severity levels','Full audit log (input/output logging, immutable)','Explainability reports & feature attribution'],
+   red:['Model degradation found via user complaint, not monitoring','No visibility into what token costs are trending','Audit log doesn\'t capture model inputs/outputs','No alert when model output distribution changes significantly','Observability added as afterthought post-launch'],
+   maturity:['No monitoring','Uptime/error rate dashboards','Model performance + drift detection','Full production ML observability with cost attribution and automated retraining triggers'],
+   tools:'Evidently AI · Arize · WhyLabs · Weights & Biases · Datadog ML Observability · Grafana · Prometheus'},
+  {id:'model',color:'#EC4899',icon:'🧠',name:'Model Layer',tag:'Where the intelligence lives — and drifts',
+   what:'Manages AI/ML models: deployment, versioning, fine-tuning, prompt management, and serving at scale. The model layer determines how quickly you can deploy, roll back, and iterate. Without versioning and CI/CD, every deployment is a manual, high-risk event.',
+   comps:['Model registry & version control','Inference endpoints (REST/gRPC, auto-scaling)','Fine-tuning & RLHF pipelines','RAG / retrieval-augmented generation','Prompt management & versioning','A/B testing & shadow mode deployment','Token budget management & cost controls','Multi-model routing (fallback, load balancing)'],
+   red:['Models overwritten in-place with no version history','No staging environment before production','Prompt templates hardcoded in application code','Single inference endpoint with no failover','No cost controls on token usage'],
+   maturity:['Single model, manual deploy','Model registry with versioning','Full MLOps with CI/CD and staging','Multi-model ensemble with automated A/B and cost optimization'],
+   tools:'MLflow · Hugging Face · vLLM · SageMaker · Vertex AI · LangChain · LlamaIndex · PromptLayer'},
+  {id:'integration',color:'#8B5CF6',icon:'🔗',name:'Integration Layer',tag:'The bridge between AI outputs and business action',
+   what:'Connects AI systems to enterprise applications, data sources, and workflows. Without integration infrastructure, AI outputs exist in isolation — dashboards no one acts on. Integration is how AI moves from interesting to operational.',
+   comps:['API gateway & management','Event streaming (Kafka, EventBridge)','Workflow orchestration (Temporal, Airflow)','ETL/ELT pipelines','CRM, ERP, ITSM connectors','Webhook & trigger management','Retry logic & dead-letter handling','Idempotency controls for AI actions'],
+   red:['AI outputs require manual copy-paste into another system','Batch jobs running daily instead of real-time triggers','No error handling when downstream systems are unavailable','Each team built their own one-off integration'],
+   maturity:['Manual exports','Scheduled batch jobs','Real-time API integrations','Event-driven architecture with full observability'],
+   tools:'Apache Kafka · MuleSoft · Temporal · AWS EventBridge · Airbyte · Fivetran · n8n'},
+  {id:'data',color:'#6366F1',icon:'🗄️',name:'Data Layer',tag:'Foundation — your AI is only as good as its data',
+   what:'Controls what data is ingested, how it\'s validated, who can access it, and how it\'s versioned and governed. The data layer is the foundation everything else depends on. Data quality issues discovered in the data layer cost 10x less to fix than those discovered in the model layer.',
+   comps:['Data quality validation & monitoring','End-to-end data lineage tracking','Feature stores (for ML inputs)','Vector databases (for RAG/semantic search)','Data catalog & discovery','Access control & data masking / PII tagging','Retention & deletion policies','Compliance tagging (PII, PCI, HIPAA, GDPR)'],
+   red:['Teams using different definitions for the same metric','No record of what data trained a deployed model','Data quality issues found downstream (not at ingestion)','No process for removing PII from training or RAG data','Training data lineage not auditable'],
+   maturity:['Ad-hoc CSV exports','Managed data warehouse','Governed data platform','Real-time data mesh with AI-ready feature store and lineage'],
+   tools:'Snowflake · dbt · Great Expectations · Pinecone · Weaviate · Collibra · DataHub · Monte Carlo'}
+];
+
+const SEC_DEFENSIVE = [
+  {id:'prompt-inj',icon:'💉',name:'Prompt Injection',sev:'Critical',
+   desc:'Attackers craft inputs that override your system prompt — forcing the AI to ignore instructions, reveal confidential system prompts, or perform unauthorized actions.',
+   rw:'Customer-facing chatbot manipulated via injected instructions to reveal internal pricing logic and bypass content restrictions.',
+   detect:'Monitor for instruction-like patterns in user inputs, output distribution anomalies, and system prompt content in responses.',
+   mitigate:'Input sanitization, prompt isolation, dedicated prompt injection classifiers (Lakera Guard, Rebuff), output validation.'},
+  {id:'jailbreak',icon:'🔓',name:'Jailbreaking / Policy Bypass',sev:'High',
+   desc:'Users use roleplay, hypotheticals, or adversarial prompt patterns to bypass content policies and produce harmful or unauthorized outputs.',
+   rw:'Enterprise AI assistant bypassed company guardrails via "hypothetical scenario" framing, producing restricted competitive intelligence.',
+   detect:'Track policy violation attempts, output topic distribution, and escalation rates from content filters.',
+   mitigate:'Multi-layer output filtering, constitutional AI constraints, human review triggers, regular adversarial testing updates.'},
+  {id:'data-poison',icon:'☠️',name:'Data Poisoning (RAG / Fine-Tuning)',sev:'Critical',
+   desc:'Attackers inject malicious content into your knowledge base, vector store, or fine-tuning data — corrupting model outputs at query time for all users.',
+   rw:'A RAG-based AI system was poisoned via adversarial content injected into a shared document repo, causing the model to recommend incorrect procedures to thousands of users.',
+   detect:'Data lineage tracking, input document validation, output anomaly detection, periodic knowledge base audits.',
+   mitigate:'Strict document ingestion controls, source authentication, content hashing, quarantine pipeline for unverified sources, RAG input validation.'},
+  {id:'model-extract',icon:'🕵️',name:'Model Extraction / IP Theft',sev:'High',
+   desc:'Adversaries systematically query your model to reconstruct its behavior — effectively stealing your proprietary fine-tuned model without ever accessing its weights.',
+   rw:'A domain-specific fine-tuned model was functionally replicated by a competitor through systematic API querying over 3 months, costing millions in lost competitive advantage.',
+   detect:'Query rate anomalies, systematic input pattern detection, behavioral analytics on API usage patterns.',
+   mitigate:'Rate limiting, query budget enforcement per API key, output perturbation for high-volume users, access tier controls, model watermarking.'},
+  {id:'pii-leak',icon:'🔍',name:'PII / Sensitive Data Leakage',sev:'Critical',
+   desc:'The model memorizes or surfaces PII, trade secrets, or confidential data from training or context windows in responses to unrelated queries.',
+   rw:'A code generation model trained on internal repos exposed live API keys and authentication tokens in code completions to all users.',
+   detect:'Automated PII scanning on model outputs, red team testing for memorization, audit log analysis for sensitive data patterns.',
+   mitigate:'PII scrubbing from training data, differential privacy in fine-tuning, output PII detection and redaction, context window isolation between users.'},
+  {id:'adversarial',icon:'🎭',name:'Adversarial Inputs (Classifier Evasion)',sev:'High',
+   desc:'Crafted inputs that are indistinguishable to humans but designed to fool AI classifiers — causing fraud detection, content moderation, or risk systems to misclassify.',
+   rw:'A financial fraud detection model was bypassed by perturbing transaction metadata within normal-looking ranges, enabling fraudulent transactions to pass undetected.',
+   detect:'Adversarial input detectors, ensemble model disagreement monitoring, anomaly scoring on edge cases.',
+   mitigate:'Adversarial training, input smoothing, ensemble methods, human review gates for low-confidence decisions.'},
+  {id:'supply-chain',icon:'🏭',name:'Supply Chain Attacks (Model Provenance)',sev:'High',
+   desc:'Compromised third-party models, datasets, or AI libraries introduce backdoors, biases, or malicious behaviors that activate under specific trigger conditions.',
+   rw:'A popular open-source model contained a backdoor causing specific trigger phrases to produce biased outputs — affecting all enterprise deployments that used it without vetting.',
+   detect:'Model provenance verification, behavioral testing before production deployment, cryptographic signing of approved models.',
+   mitigate:'Strict model vetting process, allowlisted internal model registry, behavioral testing suite, vendor security assessments, model reproducibility checks.'},
+  {id:'ddos',icon:'💥',name:'Inference Endpoint Abuse / DDoS',sev:'High',
+   desc:'Flooding AI inference endpoints with requests to degrade performance, exhaust token budgets, run up compute costs, or cause denial of service for legitimate users.',
+   rw:'An enterprise AI feature was rendered unusable for 6 hours when automated scrapers generated thousands of API requests per minute, exhausting token budgets and causing $80K in compute costs.',
+   detect:'Request rate monitoring per user/IP, cost anomaly alerts, latency degradation triggers, traffic pattern analysis.',
+   mitigate:'Rate limiting, token budget caps per API key, AI-aware WAF rate policies, auto-scaling with cost circuit breakers, DDoS mitigation.'}
+];
+
+const SEC_OFFENSIVE = [
+  {id:'ai-phish',icon:'🎣',name:'AI-Generated Phishing at Scale',sev:'Critical',
+   desc:'LLMs generate personalized, grammatically perfect phishing emails at massive scale — bypassing email filters trained on typo-ridden spam. What took hours per target now takes milliseconds.',
+   impact:'Detection rates drop 40–60% vs. traditional phishing filters. Spear-phishing campaigns previously feasible only for nation-states are now accessible to anyone with a laptop.',
+   risk:'Is your email security tuned for AI-generated phishing? Are employees trained to recognize AI-crafted personalized manipulation vs. generic spam?',
+   mitigate:'Behavioral email analysis (not just signature), DMARC/DKIM/BIMI enforcement, AI-aware phishing simulation training, MFA everywhere, out-of-band verification protocols.'},
+  {id:'vuln-disc',icon:'🔎',name:'Automated Vulnerability Discovery',sev:'Critical',
+   desc:'AI models accelerate vulnerability research — adversaries discover, analyze, and weaponize zero-days faster than defenders can patch. The time-to-exploit window is shrinking from weeks to hours.',
+   impact:'Mean time between vulnerability discovery and exploit availability is compressing dramatically. Your patch management SLAs may no longer be fast enough.',
+   risk:'How fast is your mean time to patch critical vulnerabilities? Is vulnerability management keeping pace with AI-accelerated discovery rates?',
+   mitigate:'AI-assisted vulnerability scanning on your own systems first, aggressive patch SLAs (< 24h for critical), continuous exposure management, bug bounty program, attack surface minimization.'},
+  {id:'ai-malware',icon:'🦠',name:'AI-Generated Malware & Exploit Code',sev:'Critical',
+   desc:'LLMs lower the skill floor for malware creation. Adversaries use fine-tuned "uncensored" models to generate polymorphic malware that evades signature-based detection on demand.',
+   impact:'Novel malware variants can be generated continuously, making signature-based AV increasingly ineffective. Each variant is functionally unique, defeating hash-based detection.',
+   risk:'Does your endpoint security rely primarily on signature detection? Are your AI systems — including code generation tools — properly restricted from generating attack tooling?',
+   mitigate:'Behavioral EDR (not signature AV), zero-trust network architecture, AI output monitoring for code generation use cases, strict allowlisting, code execution sandboxing.'},
+  {id:'deepfakes',icon:'🎬',name:'Deepfake & Synthetic Media Attacks',sev:'High',
+   desc:'Voice cloning and video deepfakes enable CEO fraud, fake earnings calls, synthetic identity fraud, and impersonation of trusted figures in internal communications — in near-real-time.',
+   impact:'Multiple enterprises have lost $20M+ to voice-cloned CFO fraud. Deepfake video is now generatable with commodity hardware in under 10 minutes from a few minutes of reference audio/video.',
+   risk:'Do you have verification protocols for high-value financial authorizations? Are employees trained to verify unexpected executive requests via secondary channel?',
+   mitigate:'Out-of-band verification for financial requests above $X, deepfake detection tools, policy requiring secondary confirmation for wire transfers, executive impersonation training.'},
+  {id:'soc-eng',icon:'🧠',name:'AI-Accelerated Social Engineering',sev:'High',
+   desc:'AI enables hyper-personalized social engineering at scale — researching targets from LinkedIn and social media, then crafting manipulation at human quality across thousands of targets simultaneously.',
+   impact:'Vishing (voice phishing), pretexting, and BEC attacks become dramatically more scalable and convincing. The marginal cost of targeting one more employee approaches zero.',
+   risk:'Are employees trained to resist sophisticated personalized manipulation (not just generic scams)? Is your security awareness program updated for AI-enhanced social engineering scenarios?',
+   mitigate:'Security awareness training with AI social engineering scenarios, strict information-sharing procedures, callback verification protocols, identity verification for sensitive requests.'},
+  {id:'insider-amp',icon:'👤',name:'AI-Amplified Insider Threat',sev:'High',
+   desc:'Malicious insiders with broad AI access can exfiltrate, synthesize, and operationalize sensitive institutional knowledge faster than ever — and use AI to generate plausible cover stories.',
+   impact:'A single insider with access to an enterprise AI system connected to multiple data sources can extract and summarize more institutional knowledge in hours than was previously possible in months.',
+   risk:'Do you have least-privilege access controls on your AI systems? Is there behavioral monitoring for unusual query patterns or data access through AI interfaces?',
+   mitigate:'Role-based AI access controls, query anomaly detection, DLP on AI outputs, insider threat behavioral analytics, AI access reviewed on employee role change or offboarding.'}
+];
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                      STATE                              ║
+// ╚══════════════════════════════════════════════════════════╝
+let activeSection = 'diagnostic';
+let dSecIdx = 0, dQIdx = 0;
+let dAnswers = {};
+let dScores = null;
+let secAnswers = {};
+let secPanel = 'defensive';
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                  NAV & SECTION                          ║
+// ╚══════════════════════════════════════════════════════════╝
+function showSection(name) {
+  activeSection = name;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('s-' + name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => {
+    if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'${name}'`)) l.classList.add('active');
+  });
+  if (name === 'architecture') renderArch();
+  if (name === 'calculator') renderCalc();
+  if (name === 'security') renderSecurity();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                    DIAGNOSTIC                           ║
+// ╚══════════════════════════════════════════════════════════╝
+function dRender() {
+  const sec = SECTIONS[dSecIdx];
+  const q = sec.questions[dQIdx];
+  const key = `${dSecIdx}-${dQIdx}`;
+  const sel = dAnswers[key];
+  const answered = Object.keys(dAnswers).length;
+  const total = SECTIONS.reduce((a,s) => a + s.questions.length, 0);
+
+  document.getElementById('prog-fill').style.width = `${(answered/total)*100}%`;
+  document.getElementById('prog-count').textContent = `${answered} / ${total}`;
+  document.getElementById('prog-label').textContent = `Section ${dSecIdx+1} of 5 — ${sec.full}`;
+
+  document.getElementById('seg-pills').innerHTML = SECTIONS.map((s,i) => {
+    let cls = 'seg-pill';
+    if (i === dSecIdx) cls += ' active';
+    else if (SECTIONS[i].questions.every((_,qi) => dAnswers[`${i}-${qi}`] !== undefined)) cls += ' done';
+    return `<div class="${cls}"><span>●</span>${s.icon} ${s.name}</div>`;
+  }).join('');
+
+  document.getElementById('q-container').innerHTML = `
+    <div class="q-card">
+      <div class="q-section-tag">${sec.icon} ${sec.full} · Q${dQIdx+1} of ${sec.questions.length}</div>
+      <div class="q-text">${q.t}</div>
+      <div class="q-sub">${q.s}</div>
+      <div class="opts">
+        ${q.opts.map((o,oi) => `
+          <button class="opt${sel===o.sc?' sel':''}" onclick="dSelect(${o.sc})">
+            ${o.l}<span class="sc">${o.sc}/4</span>
+          </button>`).join('')}
+      </div>
+    </div>`;
+
+  const isFirst = dSecIdx===0 && dQIdx===0;
+  const isLast = dSecIdx===SECTIONS.length-1 && dQIdx===SECTIONS[dSecIdx].questions.length-1;
+  document.getElementById('btn-back').style.display = isFirst ? 'none' : 'inline-block';
+  const nb = document.getElementById('btn-next');
+  nb.textContent = isLast ? '🎯 See My Results' : 'Next →';
+  nb.disabled = sel === undefined;
+}
+
+function dSelect(sc) {
+  dAnswers[`${dSecIdx}-${dQIdx}`] = sc;
+  dRender();
+}
+
+function dNext() {
+  if (dQIdx < SECTIONS[dSecIdx].questions.length - 1) { dQIdx++; }
+  else if (dSecIdx < SECTIONS.length - 1) { dSecIdx++; dQIdx = 0; }
+  else { dShowResults(); return; }
+  dRender();
+}
+
+function dBack() {
+  if (dQIdx > 0) { dQIdx--; }
+  else if (dSecIdx > 0) { dSecIdx--; dQIdx = SECTIONS[dSecIdx].questions.length - 1; }
+  dRender();
+}
+
+function dRestart() {
+  dAnswers = {}; dSecIdx = 0; dQIdx = 0; dScores = null;
+  document.getElementById('diag-form').style.display = 'block';
+  document.getElementById('diag-results').style.display = 'none';
+  document.getElementById('diag-results').innerHTML = '';
+  dRender();
+}
+
+function dShowResults() {
+  dScores = SECTIONS.map((sec, si) => {
+    const raw = sec.questions.reduce((s,_,qi) => s + (dAnswers[`${si}-${qi}`]||0), 0);
+    const max = sec.questions.length * 4;
+    return {id:sec.id, name:sec.full, icon:sec.icon, raw, max, pct:Math.round((raw/max)*100)};
+  });
+  const totalRaw = dScores.reduce((s,d) => s+d.raw, 0);
+  const totalMax = dScores.reduce((s,d) => s+d.max, 0);
+  const score = Math.round((totalRaw/totalMax)*100);
+
+  let verdict, desc, bText, sColor;
+  if (score >= 75) {
+    verdict = '🚀 Scale-Ready'; sColor = '#10B981';
+    desc = 'You have the foundations to move AI from pilot to production. Focus on execution velocity and expanding to new use cases.';
+    bText = 'You\'re in the <strong>top ~15% of enterprises</strong> with infrastructure to scale AI. Most organizations at this stage succeed by formalizing AI Ops and expanding governance.';
+  } else if (score >= 55) {
+    verdict = '⚡ Approaching Ready'; sColor = '#4F46E5';
+    desc = 'Strong foundations in some areas, critical gaps in others. Targeted investment in your lowest-scoring dimensions will unlock scale within 6–12 months.';
+    bText = 'You\'re in the <strong>40th–75th percentile</strong> of enterprise AI maturity. The pilot-to-production gap is bridgeable with focused governance and tooling investment.';
+  } else if (score >= 35) {
+    verdict = '⚠️ Pilot-Trapped'; sColor = '#F59E0B';
+    desc = 'Your pilots may look good, but scaling will hit hard walls. Foundational infrastructure work is required before investing further in new use cases.';
+    bText = 'You\'re in the <strong>25th–55th percentile</strong> — the most common position in 2026. 63% of organizations are stuck here. More pilots without fixing infrastructure gaps produces diminishing returns.';
+  } else {
+    verdict = '🔴 Pre-Production'; sColor = '#EF4444';
+    desc = 'Significant foundational work needed before AI can scale responsibly. Focus on data, integration, and ownership fundamentals first.';
+    bText = 'You\'re in the <strong>bottom quartile</strong> of enterprise AI readiness. Organizations that address infrastructure first scale faster and with fewer costly failures.';
+  }
+
+  const colorsMap = pct => pct >= 75 ? '#10B981' : pct >= 55 ? '#4F46E5' : pct >= 35 ? '#F59E0B' : '#EF4444';
+  const gradeMap = pct => pct >= 75 ? 'Strong' : pct >= 55 ? 'Developing' : pct >= 35 ? 'Weak' : 'Critical Gap';
+
+  const sorted = [...dScores].sort((a,b) => a.pct - b.pct);
+  const circumference = 340;
+  const offset = circumference - (circumference * score / 100);
+
+  const initiativeHTML = sorted.map(d => {
+    const inits = INITIATIVES[d.id] || [];
+    if (d.pct >= 80) return '';
+    const priority = d.pct < 40 ? 'impact-critical' : d.pct < 65 ? 'impact-high' : 'impact-medium';
+    const priorityLabel = d.pct < 40 ? '🔴 High Priority' : d.pct < 65 ? '🟡 Medium Priority' : '🟢 Maintain';
+    return `
+      <div style="margin-bottom:24px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:16px">${d.icon}</span>
+          <span style="font-size:14px;font-weight:700;color:var(--g900)">${d.name}</span>
+          <span style="font-size:11px;font-weight:700;color:${colorsMap(d.pct)};background:${d.pct<40?'#FEE2E2':d.pct<65?'#FEF3C7':'#ECFDF5'};padding:3px 9px;border-radius:99px">${priorityLabel}</span>
+        </div>
+        ${inits.map(init => `
+          <div class="init-card">
+            <div class="init-header">
+              <div class="init-icon" style="background:var(--indigo-lt)">${init.icon}</div>
+              <div class="init-title">${init.title}</div>
+            </div>
+            <div class="init-what">${init.what}</div>
+            <div class="init-meta">
+              <span class="meta-chip owner">👤 ${init.owner}</span>
+              <span class="meta-chip time">⏱ ${init.time}</span>
+              <span class="meta-chip ${priority}">● ${init.impact} Impact</span>
+            </div>
+            <div class="init-tools">🛠 ${init.tools}</div>
+            <div class="init-kpi">📐 ${init.kpi}</div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+
+  document.getElementById('diag-form').style.display = 'none';
+  document.getElementById('diag-results').style.display = 'block';
+  document.getElementById('diag-results').innerHTML = `
+    <div class="score-banner">
+      <div class="score-ring">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="54" fill="none" stroke="#E5E7EB" stroke-width="11"/>
+          <circle cx="65" cy="65" r="54" fill="none" stroke="${sColor}" stroke-width="11"
+            stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}"
+            id="score-arc" style="transition:stroke-dashoffset 1.2s ease"/>
+        </svg>
+        <div class="score-center"><div class="score-num">${score}</div><div class="score-den">/100</div></div>
+      </div>
+      <div class="score-info">
+        <div class="score-verdict" style="color:${sColor}">${verdict}</div>
+        <div class="score-desc">${desc}</div>
+        <div class="benchmark-pill">📊 ${bText}</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Dimension Breakdown</h3>
+      ${dScores.map(d => `
+        <div class="dim-row">
+          <div class="dim-meta">
+            <span class="dim-name">${d.icon} ${d.name}</span>
+            <span class="dim-grade" style="color:${colorsMap(d.pct)}">${d.pct}% · ${gradeMap(d.pct)}</span>
+          </div>
+          <div class="dim-track"><div class="dim-fill" style="width:0%;background:${colorsMap(d.pct)}" data-w="${d.pct}%"></div></div>
+          <div class="dim-note">${['#1 mechanical blocker for AI scaling','Root cause in 73% of AI production failures','Without it, degradation is invisible until damage is done','Found in 89% of scaling failures','Only 29% of executives can confidently measure it'][SECTIONS.findIndex(s=>s.id===d.id)]}</div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <h3>📋 Your Initiative Roadmap</h3>
+      <p style="font-size:13px;color:var(--g500);margin-bottom:20px">Ordered by your biggest gaps. Each initiative includes owner, timeline, impact level, and target KPI. Use this as a starting point for team conversation.</p>
+      ${initiativeHTML || '<div style="color:var(--green);font-weight:600;padding:12px 0">✅ All dimensions scoring well. Focus on maintaining and expanding coverage.</div>'}
+    </div>
+    <div style="text-align:center;margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="dRestart()">↺ Restart Assessment</button>
+      <button class="btn btn-primary btn-sm" onclick="showSection('architecture')">Explore Architecture →</button>
+      <button class="btn btn-primary btn-sm" onclick="showSection('calculator')">Calculate ROI →</button>
+    </div>`;
+
+  setTimeout(() => {
+    const arc = document.getElementById('score-arc');
+    if (arc) arc.style.strokeDashoffset = offset;
+    document.querySelectorAll('.dim-fill').forEach(el => { el.style.transition='width .9s ease'; el.style.width=el.dataset.w; });
+  }, 100);
+}
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                   ARCHITECTURE                          ║
+// ╚══════════════════════════════════════════════════════════╝
+let archOpen = null;
+function renderArch() {
+  if (document.getElementById('arch-stack').innerHTML) return;
+  document.getElementById('arch-stack').innerHTML = ARCH_LAYERS.map((l,i) => {
+    const matHTML = l.maturity.map((m,mi) =>
+      `<div class="m-step${mi===1?` current" style="background:${l.color}`:'\"'}>${m}</div>`).join('');
+    return `
+      <div class="arch-layer" style="border-left-color:${l.color}" onclick="toggleArch('${l.id}')">
+        <div class="arch-layer-head">
+          <div class="al-icon">${l.icon}</div>
+          <div class="al-info">
+            <div class="al-name">${l.name}</div>
+            <div class="al-tag">${l.tag}</div>
+          </div>
+          <div class="al-arrow" id="arr-${l.id}">▼</div>
+        </div>
+        <div class="arch-layer-body" id="body-${l.id}">
+          <div class="al-what">${l.what}</div>
+          <div class="al-cols">
+            <div class="al-col"><h5>Key Components</h5><ul class="al-list">${l.comps.map(c=>`<li>${c}</li>`).join('')}</ul></div>
+            <div class="al-col"><h5>🚨 Red Flags (Missing This Layer)</h5><ul class="al-list al-red">${l.red.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+          </div>
+          <div class="al-maturity"><h5>Maturity Progression</h5><div class="maturity-track">${matHTML}</div></div>
+          <div class="al-tools"><strong>Common Tools:</strong> ${l.tools}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleArch(id) {
+  const body = document.getElementById('body-' + id);
+  const arr = document.getElementById('arr-' + id);
+  if (body.classList.contains('open')) {
+    body.classList.remove('open'); arr.classList.remove('open');
+  } else {
+    if (archOpen && archOpen !== id) {
+      document.getElementById('body-'+archOpen).classList.remove('open');
+      document.getElementById('arr-'+archOpen).classList.remove('open');
+    }
+    body.classList.add('open'); arr.classList.add('open'); archOpen = id;
+  }
+}
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                    CALCULATOR                           ║
+// ╚══════════════════════════════════════════════════════════╝
+let activeCalc = 'token';
+function showCalc(name) {
+  activeCalc = name;
+  document.querySelectorAll('.calc-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.calc-tab').forEach(t => { if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes(`'${name}'`)) t.classList.add('active'); });
+  document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('cp-'+name).classList.add('active');
+}
+
+function renderCalc() {
+  if (document.getElementById('calc-panels').innerHTML) return;
+  document.getElementById('calc-panels').innerHTML = `
+    <!-- TOKEN COST -->
+    <div class="calc-panel active" id="cp-token">
+      <div class="card card-sm" style="margin-bottom:16px">
+        <h3>AI Token Cost Estimator</h3>
+        <div class="calc-grid">
+          <div class="field-group">
+            <label>Model Tier</label>
+            <div class="hint">Pricing per 1M tokens (input / output)</div>
+            <select id="tc-model" onchange="calcToken()">
+              <option value="0.15,0.60">Budget — GPT-4o-mini / Claude Haiku ($0.15 / $0.60)</option>
+              <option value="3.00,15.00">Mid-Tier — GPT-4o / Claude Sonnet ($3 / $15)</option>
+              <option value="15.00,75.00" selected>Premium — o1 / Claude Opus ($15 / $75)</option>
+              <option value="0,0">Self-Hosted — Infra cost only</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Daily API Calls</label>
+            <div class="hint">Total calls across all users and use cases</div>
+            <input type="number" id="tc-calls" value="5000" min="1" oninput="calcToken()">
+          </div>
+          <div class="field-group">
+            <label>Avg Prompt Tokens (per call)</label>
+            <div class="hint">Input: system prompt + user message + context</div>
+            <input type="number" id="tc-input" value="800" min="1" oninput="calcToken()">
+          </div>
+          <div class="field-group">
+            <label>Avg Completion Tokens (per call)</label>
+            <div class="hint">Output: model response length</div>
+            <input type="number" id="tc-output" value="300" min="1" oninput="calcToken()">
+          </div>
+          <div class="field-group">
+            <label>RAG Retrieval Tokens (per call)</label>
+            <div class="hint">Additional context from vector search / document retrieval</div>
+            <input type="number" id="tc-rag" value="500" min="0" oninput="calcToken()">
+          </div>
+          <div class="field-group">
+            <label>Infra Overhead Multiplier</label>
+            <div class="hint">Networking egress, load balancers, storage I/O only (1.1–1.3×). Do NOT include monitoring or security tools here — those are separate TCO line items.</div>
+            <input type="number" id="tc-mult" value="1.3" min="1" step="0.1" oninput="calcToken()">
+          </div>
+        </div>
+      </div>
+      <div class="calc-result">
+        <h4>Monthly Token Cost Estimate</h4>
+        <div class="result-grid">
+          <div class="result-box"><div class="rv" id="tc-r1">—</div><div class="rl">Monthly API Cost</div></div>
+          <div class="result-box"><div class="rv" id="tc-r2">—</div><div class="rl">Annual API Cost</div></div>
+          <div class="result-box"><div class="rv" id="tc-r3">—</div><div class="rl">Cost per 1K Calls</div></div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--g400);text-align:center">Reference estimate only. Actual costs depend on negotiated contracts, caching strategies, and usage patterns. Caching frequently repeated prompts can reduce costs 30–60%.</div>
+    </div>
+
+    <!-- ROI -->
+    <div class="calc-panel" id="cp-roi">
+      <div class="card card-sm" style="margin-bottom:16px">
+        <h3>AI Initiative ROI Calculator</h3>
+        <div class="calc-grid">
+          <div class="field-group">
+            <label>Number of AI Use Cases Deployed</label>
+            <div class="hint">Active workflows powered by AI in production</div>
+            <input type="number" id="roi-cases" value="4" min="1" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Average Users per Use Case</label>
+            <div class="hint">Employees actively using each AI workflow</div>
+            <input type="number" id="roi-users" value="50" min="1" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Hours Saved per User per Week</label>
+            <div class="hint">Conservative estimate of productivity gain per person</div>
+            <input type="number" id="roi-hrs" value="3" min="0.5" step="0.5" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Fully-Loaded Hourly Cost per Employee ($)</label>
+            <div class="hint">Salary + benefits + overhead — typically 1.3–1.5× base salary / 2080 hrs</div>
+            <input type="number" id="roi-rate" value="75" min="1" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Total Annual AI Cost ($) <span style="font-size:10px;background:#FEF3C7;color:#92400E;padding:2px 6px;border-radius:4px;font-weight:700">⚠ Use full TCO</span></label>
+            <div class="hint"><strong>Critical:</strong> use your <strong>Total Annual TCO</strong> from the TCO tab — not just API cost. Using API spend only (~$100–200K) vs. full TCO (~$750K–1.5M including people + governance) will inflate ROI by 5–10×.</div>
+            <input type="number" id="roi-cost" value="750000" min="0" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Error / Rework Reduction Savings ($M / yr)</label>
+            <div class="hint">Quality improvements: fewer mistakes, faster QA, reduced rework</div>
+            <input type="number" id="roi-err" value="200000" min="0" step="10000" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Revenue Impact ($M / yr)</label>
+            <div class="hint">New revenue enabled by AI: faster sales cycles, better conversions, new products</div>
+            <input type="number" id="roi-rev" value="0" min="0" step="50000" oninput="calcROI()">
+          </div>
+          <div class="field-group">
+            <label>Adoption Rate (%)</label>
+            <div class="hint">% of target users actively using the AI tools (default 70%)</div>
+            <input type="number" id="roi-adopt" value="70" min="1" max="100" oninput="calcROI()">
+          </div>
+        </div>
+      </div>
+      <div class="calc-result">
+        <h4>Annual ROI Summary</h4>
+        <div class="result-grid">
+          <div class="result-box"><div class="rv" id="roi-r1">—</div><div class="rl">Annual Labor Savings</div></div>
+          <div class="result-box"><div class="rv" id="roi-r2">—</div><div class="rl">Total Annual Value</div></div>
+          <div class="result-box"><div class="rv" id="roi-r3">—</div><div class="rl">Net ROI</div></div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--g400);text-align:center">ROI figures are directional estimates. Actual ROI depends on adoption, workflow redesign quality, and measurement methodology. Most enterprises see 12–18 month payback horizons.</div>
+    </div>
+
+    <!-- TCO -->
+    <div class="calc-panel" id="cp-tco">
+      <div class="card card-sm" style="margin-bottom:16px">
+        <h3>AI Total Cost of Ownership (Annual)</h3>
+        <div class="calc-grid">
+          <div class="field-group">
+            <label>AI API / Compute Costs ($)</label>
+            <div class="hint">From Token tab × 12. Include all model APIs and compute.</div>
+            <input type="number" id="tco-api" value="180000" min="0" step="10000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>AI Ops Team (FTEs)</label>
+            <div class="hint">ML engineers, data scientists, AI ops headcount dedicated to AI</div>
+            <input type="number" id="tco-fte" value="3" min="0" step="0.5" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Avg Fully-Loaded Salary per AI FTE ($)</label>
+            <div class="hint">Include benefits, equity, overhead (~1.3-1.5× base)</div>
+            <input type="number" id="tco-sal" value="220000" min="0" step="10000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Data Engineering Overhead ($)</label>
+            <div class="hint">Portion of data team time supporting AI (pipelines, quality, governance)</div>
+            <input type="number" id="tco-data" value="80000" min="0" step="5000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Governance & Compliance ($)</label>
+            <div class="hint">Legal review, audit tooling, bias testing, compliance platform licenses</div>
+            <input type="number" id="tco-gov" value="40000" min="0" step="5000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Monitoring & Observability Tooling ($)</label>
+            <div class="hint">ML monitoring platform, dashboards, alerting infrastructure</div>
+            <input type="number" id="tco-mon" value="30000" min="0" step="5000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Security & Guardrails Tooling ($)</label>
+            <div class="hint">Prompt security, WAF, content safety platforms, security testing</div>
+            <input type="number" id="tco-sec" value="25000" min="0" step="5000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Training & Change Management ($)</label>
+            <div class="hint">Employee training programs, documentation, org change management</div>
+            <input type="number" id="tco-train" value="20000" min="0" step="5000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Integration Build Cost (Amortized, $)</label>
+            <div class="hint">One-time integration costs amortized over 3 years</div>
+            <input type="number" id="tco-int" value="50000" min="0" step="10000" oninput="calcTCO()">
+          </div>
+          <div class="field-group">
+            <label>Vendor / License Fees ($)</label>
+            <div class="hint">Any additional SaaS tools, enterprise AI platform licenses</div>
+            <input type="number" id="tco-lic" value="36000" min="0" step="5000" oninput="calcTCO()">
+          </div>
+        </div>
+      </div>
+      <div class="card card-sm">
+        <h3>TCO Breakdown</h3>
+        <div class="tco-breakdown" id="tco-breakdown"></div>
+        <div id="tco-breakeven"></div>
+      </div>
+    </div>`;
+  calcToken(); calcROI(); calcTCO();
+}
+
+function fmt(n) {
+  if (n < 0) return '-' + fmt(-n);
+  if (n >= 999500) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + Math.round(n/1000) + 'K';
+  return '$' + Math.round(n);
+}
+function pct(n) { return Math.round(n) + '%'; }
+
+function calcToken() {
+  const [ic, oc] = (document.getElementById('tc-model')?.value || '15,75').split(',').map(Number);
+  const calls = +document.getElementById('tc-calls')?.value || 0;
+  const inp = +document.getElementById('tc-input')?.value || 0;
+  const out = +document.getElementById('tc-output')?.value || 0;
+  const rag = +document.getElementById('tc-rag')?.value || 0;
+  const mult = +document.getElementById('tc-mult')?.value || 1.3;
+  const dailyCost = calls * ((inp + rag) * ic / 1e6 + out * oc / 1e6) * mult;
+  const monthly = dailyCost * 30;
+  const annual = monthly * 12;
+  const per1k = calls > 0 ? (dailyCost / calls * 1000) : 0;
+  if (document.getElementById('tc-r1')) {
+    document.getElementById('tc-r1').textContent = fmt(monthly);
+    document.getElementById('tc-r2').textContent = fmt(annual);
+    document.getElementById('tc-r3').textContent = '$' + (dailyCost/calls*1000).toFixed(2);
+    // Auto-fill TCO API field only; ROI cost field NOT auto-filled
+    // (ROI cost should reflect full TCO, not just API spend)
+    const tcoField = document.getElementById('tco-api');
+    if (tcoField && !tcoField.dataset.manual) tcoField.value = Math.round(annual);
+    calcROI(); calcTCO();
+  }
+}
+
+function calcROI() {
+  const cases = +document.getElementById('roi-cases')?.value || 0;
+  const users = +document.getElementById('roi-users')?.value || 0;
+  const hrs = +document.getElementById('roi-hrs')?.value || 0;
+  const rate = +document.getElementById('roi-rate')?.value || 0;
+  const cost = +document.getElementById('roi-cost')?.value || 0;
+  const err = +document.getElementById('roi-err')?.value || 0;
+  const rev = +document.getElementById('roi-rev')?.value || 0;
+  const adopt = (+document.getElementById('roi-adopt')?.value || 70) / 100;
+  const laborSavings = cases * users * adopt * hrs * 52 * rate;
+  const totalValue = laborSavings + err + rev;
+  const netROI = totalValue - cost;
+  const roiPct = cost > 0 ? ((netROI / cost) * 100) : 0;
+  if (document.getElementById('roi-r1')) {
+    document.getElementById('roi-r1').textContent = fmt(laborSavings);
+    document.getElementById('roi-r2').textContent = fmt(totalValue);
+    document.getElementById('roi-r3').textContent = (roiPct >= 0 ? '+' : '') + Math.round(roiPct) + '%';
+  }
+}
+
+function calcTCO() {
+  const api = +document.getElementById('tco-api')?.value || 0;
+  const fte = +document.getElementById('tco-fte')?.value || 0;
+  const sal = +document.getElementById('tco-sal')?.value || 0;
+  const data = +document.getElementById('tco-data')?.value || 0;
+  const gov = +document.getElementById('tco-gov')?.value || 0;
+  const mon = +document.getElementById('tco-mon')?.value || 0;
+  const sec = +document.getElementById('tco-sec')?.value || 0;
+  const train = +document.getElementById('tco-train')?.value || 0;
+  const intg = +document.getElementById('tco-int')?.value || 0;
+  const lic = +document.getElementById('tco-lic')?.value || 0;
+  const people = fte * sal;
+  const total = api + people + data + gov + mon + sec + train + intg + lic;
+  const rows = [
+    ['API / Compute', api],['AI Ops People', people],['Data Engineering', data],
+    ['Governance & Compliance', gov],['Monitoring & Observability', mon],['Security & Guardrails', sec],
+    ['Training & Change Mgmt', train],['Integration (Amortized)', intg],['Vendor Licenses', lic]
+  ];
+  const breakdown = document.getElementById('tco-breakdown');
+  if (!breakdown) return;
+  breakdown.innerHTML = rows.map(([l,v]) => `
+    <div class="tco-row">
+      <span class="label">${l}</span>
+      <span class="value">${fmt(v)}<span style="font-size:11px;color:var(--g400);font-weight:400"> (${total>0?Math.round(v/total*100):0}%)</span></span>
+    </div>`).join('') +
+    `<div class="tco-row"><span class="label">Total Annual TCO</span><span class="value" style="color:var(--indigo);font-size:15px;font-weight:800">${fmt(total)}</span></div>`;
+  const roi2 = +document.getElementById('roi-r2')?.textContent?.replace(/[$KM]/g, '') || 0;
+  const beHTML = total > 0 ? `<div class="breakeven-banner">✅ <span>Estimated <strong>annual value</strong> above covers TCO when AI total value exceeds <strong>${fmt(total)}</strong>. Run the ROI tab to calculate your value estimate.</span></div>` : '';
+  document.getElementById('tco-breakeven').innerHTML = beHTML;
+}
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                     SECURITY                            ║
+// ╚══════════════════════════════════════════════════════════╝
+function showSecPanel(name) {
+  secPanel = name;
+  document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sec-tab').forEach(t => { if(t.getAttribute('onclick')&&t.getAttribute('onclick').includes(`'${name}'`)) t.classList.add('active'); });
+  document.getElementById('sp-defensive').style.display = name==='defensive' ? 'block' : 'none';
+  document.getElementById('sp-offensive').style.display = name==='offensive' ? 'block' : 'none';
+  updateSecScore();
+}
+
+function renderSecurity() {
+  if (document.getElementById('sec-panels').innerHTML) return;
+  const defHTML = SEC_DEFENSIVE.map(v => renderVec(v, 'def')).join('');
+  const offHTML = SEC_OFFENSIVE.map(v => renderOffVec(v)).join('');
+  document.getElementById('sec-panels').innerHTML = `
+    <div id="sp-defensive">${defHTML}</div>
+    <div id="sp-offensive" style="display:none">${offHTML}</div>`;
+}
+
+function renderVec(v, prefix) {
+  return `
+    <div class="vec-card" id="vc-${v.id}">
+      <div class="vec-head">
+        <div class="vec-icon">${v.icon}</div>
+        <div class="vec-name-row">
+          <span class="vec-name">${v.name}</span>
+          <span class="sev-badge sev-${v.sev.toLowerCase()}">${v.sev}</span>
+        </div>
+      </div>
+      <div class="vec-desc">${v.desc}</div>
+      <div class="vec-details">
+        <strong>Real-world example:</strong> ${v.rw}<br>
+        <strong>Detection:</strong> ${v.detect}<br>
+        <strong>Mitigation:</strong> ${v.mitigate}
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--g700);margin-bottom:6px">Are you protected against this?</div>
+      <div class="vec-toggle">
+        <button class="toggle-btn" onclick="secAnswer('${v.id}','yes')" id="tb-${v.id}-yes">✅ Yes, covered</button>
+        <button class="toggle-btn" onclick="secAnswer('${v.id}','partial')" id="tb-${v.id}-partial">⚠️ Partially</button>
+        <button class="toggle-btn" onclick="secAnswer('${v.id}','no')" id="tb-${v.id}-no">❌ Not yet</button>
+      </div>
+    </div>`;
+}
+
+function renderOffVec(v) {
+  return `
+    <div class="vec-card" id="vc-${v.id}">
+      <div class="vec-head">
+        <div class="vec-icon">${v.icon}</div>
+        <div class="vec-name-row">
+          <span class="vec-name">${v.name}</span>
+          <span class="sev-badge sev-${v.sev.toLowerCase()}">${v.sev}</span>
+        </div>
+      </div>
+      <div class="vec-desc">${v.desc}</div>
+      <div class="vec-details">
+        <strong>Business impact:</strong> ${v.impact}<br>
+        <strong>Ask yourself:</strong> ${v.risk}<br>
+        <strong>Mitigation:</strong> ${v.mitigate}
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--g700);margin-bottom:6px">Are you prepared for this threat?</div>
+      <div class="vec-toggle">
+        <button class="toggle-btn" onclick="secAnswer('${v.id}','yes')" id="tb-${v.id}-yes">✅ Yes, prepared</button>
+        <button class="toggle-btn" onclick="secAnswer('${v.id}','partial')" id="tb-${v.id}-partial">⚠️ Partially</button>
+        <button class="toggle-btn" onclick="secAnswer('${v.id}','no')" id="tb-${v.id}-no">❌ Not prepared</button>
+      </div>
+    </div>`;
+}
+
+function secAnswer(id, ans) {
+  secAnswers[id] = ans;
+  const card = document.getElementById('vc-' + id);
+  card.className = 'vec-card answered-' + ans;
+  ['yes','partial','no'].forEach(a => {
+    const b = document.getElementById(`tb-${id}-${a}`);
+    if (b) b.className = 'toggle-btn' + (ans===a ? ` sel-${a}` : '');
+  });
+  updateSecScore();
+}
+
+function updateSecScore() {
+  const allVecs = [...SEC_DEFENSIVE, ...SEC_OFFENSIVE];
+  const answered = allVecs.filter(v => secAnswers[v.id]);
+  if (answered.length < 4) { document.getElementById('sec-score-card').classList.remove('visible'); return; }
+
+  const scoreMap = { yes: 3, partial: 1, no: 0 };
+  const defAnswered = SEC_DEFENSIVE.filter(v => secAnswers[v.id]);
+  const offAnswered = SEC_OFFENSIVE.filter(v => secAnswers[v.id]);
+  const defScore = defAnswered.reduce((s,v) => s+(scoreMap[secAnswers[v.id]]||0),0);
+  const offScore = offAnswered.reduce((s,v) => s+(scoreMap[secAnswers[v.id]]||0),0);
+  const defMax = defAnswered.length * 3;
+  const offMax = offAnswered.length * 3;
+  const defPct = defMax > 0 ? Math.round(defScore/defMax*100) : 0;
+  const offPct = offMax > 0 ? Math.round(offScore/offMax*100) : 0;
+  const totalPct = Math.round((defScore+offScore)/((defMax+offMax)||1)*100);
+
+  const color = totalPct >= 70 ? '#10B981' : totalPct >= 45 ? '#F59E0B' : '#EF4444';
+  const verdict = totalPct >= 70 ? '🟢 Defensible' : totalPct >= 45 ? '🟡 Partial Coverage' : '🔴 Significant Exposure';
+  const note = totalPct >= 70 ? 'Good foundation. Maintain with continuous red teaming and policy reviews.' :
+    totalPct >= 45 ? 'Several gaps remain. Prioritize Critical severity vectors first.' :
+    'High exposure across multiple attack surfaces. Immediate attention required before scaling AI further.';
+
+  const cards = document.getElementById('sec-score-card');
+  cards.classList.add('visible');
+  cards.innerHTML = `
+    <h3>Security Assessment Score</h3>
+    <div class="sec-score-inner">
+      <div class="sec-score-gauge">
+        <div class="sec-score-num" style="color:${color}">${totalPct}</div>
+        <div class="sec-score-lbl">/100 · ${verdict}</div>
+      </div>
+      <div class="attack-surface-bars" style="flex:1">
+        <div class="asb-row"><span class="asb-label">Defensive</span><div class="asb-track"><div class="asb-fill" style="width:${defPct}%;background:${defPct>=70?'#10B981':defPct>=45?'#F59E0B':'#EF4444'}"></div></div><span class="asb-val" style="color:${color}">${defPct}</span></div>
+        <div class="asb-row"><span class="asb-label">Offensive</span><div class="asb-track"><div class="asb-fill" style="width:${offPct}%;background:${offPct>=70?'#10B981':offPct>=45?'#F59E0B':'#EF4444'}"></div></div><span class="asb-val" style="color:${color}">${offPct}</span></div>
+        <div style="font-size:12px;color:var(--g600);margin-top:10px;line-height:1.5">${note}</div>
+        <div style="font-size:11px;color:var(--g400);margin-top:6px">Based on ${answered.length} of ${allVecs.length} vectors answered. Complete both sections for full picture.</div>
+      </div>
+    </div>`;
+}
+
+// ╔══════════════════════════════════════════════════════════╗
+// ║                       INIT                              ║
+// ╚══════════════════════════════════════════════════════════╝
+dRender();
+</script>
+</body>
+</html>
